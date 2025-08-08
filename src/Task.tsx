@@ -1,31 +1,34 @@
 import { useState } from "react";
 
 export default function Task() {
-  const [data, setData] = useState({ title: "", time: "" });
+  const [data, setData] = useState([]);
+  const [inputData, setInputData] = useState({ title: "", time: "" });
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-    setData((data) => ({ ...data, [name]: value }));
+    setInputData((inputData) => ({ ...inputData, [name]: value }));
   };
 
+  //multiple [data]
   const handleSubmit = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
-    localStorage.setItem("task", JSON.stringify(data));
-    let time = new Date();
-    let nowTime = new Date(data.time);
-    let delay = nowTime.getTime() - time.getTime();
+    const updatedState = [...data, inputData];
+    setData(updatedState);
+    localStorage.setItem("task", JSON.stringify(updatedState));
+
+    let currentTime = new Date();
+    let targetTime = new Date(inputData.time);
+    let delay = targetTime.getTime() - currentTime.getTime();
     if (delay > 0 && Notification.permission == "granted") {
       setTimeout(() => {
         navigator.serviceWorker.getRegistration().then((reg) => {
           if (reg) {
             reg.showNotification("task", {
-              body: data.title,
+              body: inputData.title,
             });
           }
         });
       }, delay);
     }
-
-    console.log(delay);
   };
 
   return (
